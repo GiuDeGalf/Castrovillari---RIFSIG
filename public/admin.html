@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Area comunale — Rifiuti Castrovillari</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Area comunale — Rifiuti abbandonati</h1>
+    <a class="admin-link" href="/">Vista pubblica</a>
+  </header>
+
+  <main id="login-view" class="login-view">
+    <form id="login-form" class="login-form">
+      <h2>Accesso amministratore</h2>
+      <label for="password">Password</label>
+      <input type="password" id="password" required autocomplete="current-password">
+      <button type="submit" class="btn btn-primary">Entra</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+  </main>
+
+  <main id="dashboard-view" class="layout" hidden>
+    <div id="map"></div>
+
+    <aside class="panel admin-panel">
+      <div class="panel-header">
+        <h2>Segnalazioni</h2>
+        <button id="logout" class="btn btn-secondary" type="button">Esci</button>
+      </div>
+
+      <div class="filters">
+        <select id="filter-status">
+          <option value="">Tutti gli stati</option>
+          <option value="aperta">Aperte</option>
+          <option value="risolta">Risolte</option>
+        </select>
+        <select id="filter-type">
+          <option value="">Tutte le categorie</option>
+        </select>
+      </div>
+
+      <ul id="report-list" class="report-list"></ul>
+    </aside>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

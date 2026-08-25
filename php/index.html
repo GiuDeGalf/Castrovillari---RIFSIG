@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>RIFSIG Castrovillari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2C7.6 2 4 5.6 4 10c0 5.4 6.6 11 7.4 11.6a1 1 0 0 0 1.2 0C13.4 21 20 15.4 20 10c0-4.4-3.6-8-8-8Z" fill="currentColor"/>
+        <circle cx="12" cy="10" r="3" fill="var(--color-primary-dark)"/>
+      </svg>
+      <h1 id="page-title"></h1>
+    </div>
+    <a class="admin-link" href="admin.html">Gestore</a>
+  </header>
+
+  <main class="layout">
+    <div id="map"></div>
+
+    <div class="legend">
+      <span><i class="dot dot-open"></i>Aperta</span>
+      <span><i class="dot dot-resolved"></i>Risolta</span>
+    </div>
+
+    <button id="new-report" class="fab" type="button">+ Nuova segnalazione</button>
+    <button id="show-list" class="fab fab-secondary" type="button">📋 Elenco</button>
+
+    <aside id="panel" class="panel" hidden>
+      <button id="panel-close" class="panel-close" type="button" aria-label="Chiudi">&times;</button>
+
+      <div id="step-pick" class="panel-step">
+        <h2>Nuova segnalazione</h2>
+        <p>Tocca un punto sulla mappa per indicare dove si trova il rifiuto abbandonato.</p>
+        <button id="cancel-pick" class="btn btn-secondary" type="button">Annulla</button>
+      </div>
+
+      <form id="step-form" class="panel-step" hidden>
+        <h2>Descrivi la segnalazione</h2>
+        <label for="type">Tipo</label>
+        <select id="type" required></select>
+
+        <label for="description">Descrizione (facoltativa)</label>
+        <textarea id="description" maxlength="500" rows="3" placeholder="Es. sacchi vicino al cassonetto"></textarea>
+
+        <div class="panel-actions">
+          <button type="button" id="back-to-pick" class="btn btn-secondary">Cambia punto</button>
+          <button type="submit" class="btn btn-primary">Invia segnalazione</button>
+        </div>
+        <p id="form-error" class="error" hidden></p>
+      </form>
+
+      <div id="step-done" class="panel-step" hidden>
+        <h2>Segnalazione inviata</h2>
+        <p>Grazie! Codice della tua segnalazione:</p>
+        <p class="report-code" id="report-code"></p>
+        <p class="hint">Potrai seguirne lo stato dall'elenco pubblico.</p>
+        <button id="done-close" class="btn btn-secondary" type="button">Chiudi</button>
+      </div>
+    </aside>
+
+    <aside id="list-panel" class="panel" hidden>
+      <button id="list-panel-close" class="panel-close" type="button" aria-label="Chiudi">&times;</button>
+      <h2>Segnalazioni</h2>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="list" type="button">Elenco</button>
+        <button class="tab-btn" data-tab="stats" type="button">🏆 Classifiche</button>
+      </div>
+
+      <div id="tab-list" class="tab-panel">
+        <p class="hint">
+          Chiunque può confermare che una segnalazione è stata risolta. Dopo
+          <strong id="threshold-label"></strong> conferme da persone diverse, passa automaticamente a "risolta".
+        </p>
+
+        <div class="filters">
+          <select id="filter-status">
+            <option value="">Tutti gli stati</option>
+            <option value="aperta">Aperte</option>
+            <option value="risolta">Risolte</option>
+          </select>
+          <select id="filter-type">
+            <option value="">Tutte le categorie</option>
+          </select>
+        </div>
+
+        <ul id="report-list" class="report-list"></ul>
+      </div>
+
+      <div id="tab-stats" class="tab-panel" hidden>
+        <section class="stats-section">
+          <h3>⏳ Aperte da più tempo</h3>
+          <ol id="stats-oldest" class="stats-list"></ol>
+        </section>
+        <section class="stats-section">
+          <h3>📍 Zone più segnalate</h3>
+          <ol id="stats-hotspots" class="stats-list"></ol>
+        </section>
+        <section class="stats-section">
+          <h3>⚡ Risolte più in fretta</h3>
+          <ol id="stats-fastest" class="stats-list"></ol>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

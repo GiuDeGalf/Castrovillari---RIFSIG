@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>RIFSIG Castrovillari — Gestore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2C7.6 2 4 5.6 4 10c0 5.4 6.6 11 7.4 11.6a1 1 0 0 0 1.2 0C13.4 21 20 15.4 20 10c0-4.4-3.6-8-8-8Z" fill="currentColor"/>
+        <circle cx="12" cy="10" r="3" fill="var(--color-primary-dark)"/>
+      </svg>
+      <h1 id="page-title"></h1>
+    </div>
+    <a class="admin-link" href="index.html">Vista pubblica</a>
+  </header>
+
+  <main id="login-view" class="login-view">
+    <form id="login-form" class="login-form">
+      <h2>Accesso gestore</h2>
+      <label for="password">Password</label>
+      <input type="password" id="password" required autocomplete="current-password">
+      <button type="submit" class="btn btn-primary">Entra</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+  </main>
+
+  <main id="dashboard-view" class="layout" hidden>
+    <div id="map"></div>
+
+    <aside class="panel admin-panel">
+      <div class="panel-header">
+        <h2>Segnalazioni</h2>
+        <button id="logout" class="btn btn-secondary" type="button">Esci</button>
+      </div>
+      <p class="hint">
+        La risoluzione normale è gestita dalle conferme della community. Usa questi controlli solo
+        per correggere abusi, eliminare spam/duplicati o forzare una correzione.
+      </p>
+
+      <div class="filters">
+        <select id="filter-status">
+          <option value="">Tutti gli stati</option>
+          <option value="aperta">Aperte</option>
+          <option value="risolta">Risolte</option>
+        </select>
+        <select id="filter-type">
+          <option value="">Tutte le categorie</option>
+        </select>
+      </div>
+
+      <ul id="report-list" class="report-list"></ul>
+    </aside>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
