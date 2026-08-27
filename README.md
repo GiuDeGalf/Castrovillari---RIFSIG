@@ -48,7 +48,3 @@ Poi crea `php/config.php` a partire da `php/config.example.php` con le credenzia
 database e la password dell'area Gestore. Tutti i dettagli in
 [`php/README-DEPLOY-ARUBA.md`](php/README-DEPLOY-ARUBA.md).
 
-## Licenza
-
-Non è ancora stata scelta una licenza open source per questo repository — da definire prima che
-altri possano legalmente riusarlo.
