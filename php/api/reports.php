@@ -3,11 +3,17 @@
 require_once __DIR__ . '/../db.php';
 require_once __DIR__ . '/../helpers.php';
 
+// Deve corrispondere esattamente (stessi valori) a "categories" in js/config.js.
 const VALID_TYPES = [
     'Rifiuti abbandonati',
     'Ingombranti',
     'Rifiuti speciali/pericolosi',
     'Discarica abusiva',
+    'Guasto rete idrica',
+    'Illuminazione pubblica',
+    'Buca stradale',
+    'Erba alta / verde pubblico',
+    'Segnaletica danneggiata',
     'Altro',
 ];
 

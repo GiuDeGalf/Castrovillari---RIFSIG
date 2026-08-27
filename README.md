@@ -1,13 +1,14 @@
-# RIFSIG — Segnalazione rifiuti abbandonati
+# RIFSIG — Segnalazioni civiche di quartiere
 
-Piattaforma semplice e open source per segnalare su una mappa interattiva i rifiuti abbandonati in
-città, gestita dalla community stessa: non c'è un ente che decide quando una segnalazione è
-risolta, lo decidono le persone che la confermano.
+Piattaforma semplice e open source per segnalare su una mappa interattiva disagi e problemi in
+città — rifiuti abbandonati, guasti alla rete idrica, erba alta, illuminazione pubblica, buche
+stradali e altro — gestita dalla community stessa: non c'è un ente che decide quando una
+segnalazione è risolta, lo decidono le persone che la confermano.
 
 Come funziona:
 
-- 📍 Chiunque tocca un punto sulla mappa, scegli il tipo di rifiuto e (facoltativamente) descrive
-  il problema. Nessuna registrazione richiesta.
+- 📍 Chiunque tocca un punto sulla mappa, sceglie la categoria del problema (l'elenco è
+  configurabile) e (facoltativamente) lo descrive. Nessuna registrazione richiesta.
 - 📋 Un elenco pubblico mostra tutte le segnalazioni, filtrabili per stato e categoria.
 - ✅ Chiunque può confermare che una segnalazione è stata risolta. Dopo N conferme indipendenti da
   persone diverse (di default 3), la segnalazione passa automaticamente da "aperta" a "risolta".

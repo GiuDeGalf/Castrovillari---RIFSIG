@@ -11,11 +11,17 @@ const APP_CONFIG = {
   ],
   minZoom: 14,
   maxZoom: 19,
+  // Deve corrispondere esattamente (stessi valori) a VALID_TYPES in api/reports.php.
   categories: [
     'Rifiuti abbandonati',
     'Ingombranti',
     'Rifiuti speciali/pericolosi',
     'Discarica abusiva',
+    'Guasto rete idrica',
+    'Illuminazione pubblica',
+    'Buca stradale',
+    'Erba alta / verde pubblico',
+    'Segnaletica danneggiata',
     'Altro',
   ],
   // Numero di conferme indipendenti necessarie perché una segnalazione risulti "risolta".
