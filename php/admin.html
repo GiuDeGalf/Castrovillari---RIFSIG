@@ -35,6 +35,15 @@
   <main id="dashboard-view" class="layout" hidden>
     <div id="map"></div>
 
+    <button id="legend-toggle" class="legend-toggle" type="button">ℹ️ Legenda</button>
+    <div id="legend-panel" class="legend-panel" hidden>
+      <h4>Colore = categoria</h4>
+      <div id="legend-categories" class="legend-categories"></div>
+      <h4>Bordo = urgenza</h4>
+      <div id="legend-urgency" class="legend-urgency"></div>
+      <p class="hint">Pallino sbiadito = segnalazione risolta.</p>
+    </div>
+
     <aside class="panel admin-panel">
       <div class="panel-header">
         <h2>Segnalazioni</h2>

@@ -40,6 +40,20 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: APP_CONFIG.maxZoom,
 }).addTo(map);
 
+document.getElementById('legend-categories').innerHTML = Object.entries(APP_CONFIG.categoryColors)
+  .map(([name, color]) => `<div class="legend-item"><span class="legend-swatch" style="background:${color}"></span>${name}</div>`)
+  .join('');
+document.getElementById('legend-urgency').innerHTML = Object.entries(APP_CONFIG.urgencyBorder)
+  .map(
+    ([name, b]) =>
+      `<div class="legend-item"><span class="legend-ring" style="border:${b.width}px solid ${b.color}"></span>${name}</div>`
+  )
+  .join('');
+document.getElementById('legend-toggle').addEventListener('click', () => {
+  const legendPanel = document.getElementById('legend-panel');
+  legendPanel.hidden = !legendPanel.hidden;
+});
+
 const typeSelect = document.getElementById('type');
 const filterType = document.getElementById('filter-type');
 APP_CONFIG.categories.forEach((cat) => {
@@ -177,14 +191,13 @@ map.on('click', (e) => {
   showStep(stepForm);
 });
 
-function markerColor(status) {
-  return status === 'risolta' ? '#2e7d32' : '#c62828';
-}
-
-function makeIcon(status) {
+function makeIcon(report) {
+  const fill = APP_CONFIG.categoryColors[report.type] || '#6b7280';
+  const border = APP_CONFIG.urgencyBorder[report.urgency] || APP_CONFIG.urgencyBorder.Media;
+  const opacity = report.status === 'risolta' ? 0.45 : 1;
   return L.divIcon({
     className: 'report-marker',
-    html: `<span style="background:${markerColor(status)}"></span>`,
+    html: `<span style="background:${fill};border:${border.width}px solid ${border.color};opacity:${opacity}"></span>`,
     iconSize: [18, 18],
   });
 }
@@ -206,7 +219,7 @@ function popupHtml(report) {
 function renderMarker(report) {
   const existing = markersById.get(report.id);
   if (existing) map.removeLayer(existing);
-  const marker = L.marker([report.lat, report.lng], { icon: makeIcon(report.status) })
+  const marker = L.marker([report.lat, report.lng], { icon: makeIcon(report) })
     .addTo(map)
     .bindPopup(popupHtml(report));
   markersById.set(report.id, marker);
