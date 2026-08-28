@@ -1,5 +1,15 @@
 <?php
 
+function column_exists(PDO $pdo, string $table, string $column): bool
+{
+    $stmt = $pdo->prepare('
+        SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?
+    ');
+    $stmt->execute([$table, $column]);
+    return (bool)$stmt->fetchColumn();
+}
+
 function get_db(): PDO
 {
     static $pdo = null;
@@ -11,12 +21,16 @@ function get_db(): PDO
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_TIMEOUT => 5,
         ]);
+        // CREATE TABLE IF NOT EXISTS non tocca mai una tabella già esistente (e i suoi dati):
+        // sulla tua installazione, con centinaia di segnalazioni già raccolte, questa riga non fa
+        // nulla — la tabella esiste già e viene lasciata intatta.
         $pdo->exec("
             CREATE TABLE IF NOT EXISTS reports (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 lat DOUBLE NOT NULL,
                 lng DOUBLE NOT NULL,
                 type VARCHAR(100) NOT NULL,
+                urgency VARCHAR(10) NOT NULL DEFAULT 'Media',
                 description TEXT NULL,
                 status VARCHAR(20) NOT NULL DEFAULT 'aperta',
                 created_at DATETIME NOT NULL,
@@ -35,6 +49,14 @@ function get_db(): PDO
                     REFERENCES reports(id) ON DELETE CASCADE
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ");
+
+        // Migrazione per database creati prima dell'introduzione di "urgency": aggiunge solo la
+        // colonna mancante, con un valore di default per le righe già esistenti. Nessuna riga
+        // viene toccata, modificata o eliminata: le segnalazioni già raccolte restano intatte,
+        // semplicemente guadagnano il nuovo campo con urgenza "Media" di default.
+        if (!column_exists($pdo, 'reports', 'urgency')) {
+            $pdo->exec("ALTER TABLE reports ADD COLUMN urgency VARCHAR(10) NOT NULL DEFAULT 'Media' AFTER type");
+        }
     }
     return $pdo;
 }

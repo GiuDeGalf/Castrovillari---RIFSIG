@@ -52,6 +52,21 @@ APP_CONFIG.categories.forEach((cat) => {
   filterType.appendChild(filterOpt);
 });
 
+const urgencySelect = document.getElementById('urgency');
+const filterUrgency = document.getElementById('filter-urgency');
+APP_CONFIG.urgencyLevels.forEach((level) => {
+  const opt = document.createElement('option');
+  opt.value = level;
+  opt.textContent = level;
+  urgencySelect.appendChild(opt);
+
+  const filterOpt = opt.cloneNode(true);
+  filterUrgency.appendChild(filterOpt);
+});
+// Impostato dopo l'inserimento nel <select>: assegnare .selected prima non è affidabile in
+// tutti i browser (l'opzione non è ancora "vista" dal select come una delle sue opzioni).
+urgencySelect.value = 'Media';
+
 const mapEl = document.getElementById('map');
 const panel = document.getElementById('panel');
 const stepPick = document.getElementById('step-pick');
@@ -104,6 +119,7 @@ function closePanel() {
   }
   pendingLatLng = null;
   formEl.reset();
+  urgencySelect.value = 'Media';
   formError.hidden = true;
 }
 
@@ -179,6 +195,7 @@ function popupHtml(report) {
     report.status === 'aperta' ? `<br><small>Conferme: ${report.confirmations}/${APP_CONFIG.confirmationThreshold}</small>` : '';
   return `
     <strong>${report.type}</strong><br>
+    <small>Urgenza: ${report.urgency}</small><br>
     ${report.description ? `${report.description}<br>` : ''}
     <small>Codice: ${report.code}</small><br>
     <small>Stato: ${report.status === 'risolta' ? 'Risolta' : 'Aperta'}</small>${progress}<br>
@@ -219,7 +236,10 @@ function reportRowHtml(report) {
     <li class="report-item" data-id="${report.id}">
       <div class="report-item-main">
         <strong>${escapeHtml(report.type)}</strong>
-        <span class="status status-${report.status}">${report.status === 'risolta' ? 'Risolta' : 'Aperta'}</span>
+        <span class="badges">
+          <span class="urgency urgency-${report.urgency.toLowerCase()}">${report.urgency}</span>
+          <span class="status status-${report.status}">${report.status === 'risolta' ? 'Risolta' : 'Aperta'}</span>
+        </span>
       </div>
       ${report.description ? `<p>${escapeHtml(report.description)}</p>` : ''}
       <small>${report.code} · ${date}</small>
@@ -233,7 +253,10 @@ function reportRowHtml(report) {
 function applyFilters() {
   const status = filterStatus.value;
   const type = filterType.value;
-  return allReports.filter((r) => (!status || r.status === status) && (!type || r.type === type));
+  const urgency = filterUrgency.value;
+  return allReports.filter(
+    (r) => (!status || r.status === status) && (!type || r.type === type) && (!urgency || r.urgency === urgency)
+  );
 }
 
 function renderList() {
@@ -243,6 +266,7 @@ function renderList() {
 
 filterStatus.addEventListener('change', renderList);
 filterType.addEventListener('change', renderList);
+filterUrgency.addEventListener('change', renderList);
 
 function statsItemHtml(rank, title, meta, lat, lng) {
   return `
@@ -340,13 +364,14 @@ formEl.addEventListener('submit', async (e) => {
   if (!pendingLatLng) return;
 
   const type = typeSelect.value;
+  const urgency = urgencySelect.value;
   const description = descriptionInput.value.trim();
 
   try {
     const res = await fetch('api/reports.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lat: pendingLatLng.lat, lng: pendingLatLng.lng, type, description }),
+      body: JSON.stringify({ lat: pendingLatLng.lat, lng: pendingLatLng.lng, type, urgency, description }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Errore imprevisto.');

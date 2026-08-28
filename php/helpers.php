@@ -24,6 +24,7 @@ function serialize_report(array $row): array
         'lat' => (float)$row['lat'],
         'lng' => (float)$row['lng'],
         'type' => $row['type'],
+        'urgency' => $row['urgency'] ?? 'Media',
         'description' => $row['description'],
         'status' => $row['status'],
         'createdAt' => to_iso8601($row['created_at']),

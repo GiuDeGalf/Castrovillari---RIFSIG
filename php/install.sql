@@ -7,11 +7,18 @@ CREATE TABLE IF NOT EXISTS reports (
     lat DOUBLE NOT NULL,
     lng DOUBLE NOT NULL,
     type VARCHAR(100) NOT NULL,
+    urgency VARCHAR(10) NOT NULL DEFAULT 'Media',
     description TEXT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'aperta',
     created_at DATETIME NOT NULL,
     resolved_at DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Se la tabella "reports" esiste già senza la colonna "urgency" (installazioni precedenti a
+-- questa funzionalità), aggiungila così, senza perdere le righe esistenti:
+-- ALTER TABLE reports ADD COLUMN urgency VARCHAR(10) NOT NULL DEFAULT 'Media' AFTER type;
+-- (db.php lo fa già automaticamente ad ogni richiesta, se la colonna manca — non è necessario
+-- eseguirlo a mano, resta qui solo come riferimento.)
 
 -- Conferme della community: una riga per (segnalazione, persona che ha confermato).
 -- Il vincolo UNIQUE impedisce che la stessa persona conti più di una volta.

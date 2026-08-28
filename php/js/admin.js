@@ -10,6 +10,7 @@ const logoutBtn = document.getElementById('logout');
 const reportList = document.getElementById('report-list');
 const filterStatus = document.getElementById('filter-status');
 const filterType = document.getElementById('filter-type');
+const filterUrgency = document.getElementById('filter-urgency');
 
 let map;
 const markersById = new Map();
@@ -20,6 +21,13 @@ APP_CONFIG.categories.forEach((cat) => {
   opt.value = cat;
   opt.textContent = cat;
   filterType.appendChild(opt);
+});
+
+APP_CONFIG.urgencyLevels.forEach((level) => {
+  const opt = document.createElement('option');
+  opt.value = level;
+  opt.textContent = level;
+  filterUrgency.appendChild(opt);
 });
 
 function markerColor(status) {
@@ -74,7 +82,10 @@ function reportRowHtml(report) {
     <li class="report-item" data-id="${report.id}">
       <div class="report-item-main">
         <strong>${escapeHtml(report.type)}</strong>
-        <span class="status status-${report.status}">${report.status === 'risolta' ? 'Risolta' : 'Aperta'}</span>
+        <span class="badges">
+          <span class="urgency urgency-${report.urgency.toLowerCase()}">${report.urgency}</span>
+          <span class="status status-${report.status}">${report.status === 'risolta' ? 'Risolta' : 'Aperta'}</span>
+        </span>
       </div>
       ${report.description ? `<p>${escapeHtml(report.description)}</p>` : ''}
       <small>${report.code} · ${date}</small>
@@ -98,7 +109,10 @@ function reportRowHtml(report) {
 function applyFilters() {
   const status = filterStatus.value;
   const type = filterType.value;
-  return allReports.filter((r) => (!status || r.status === status) && (!type || r.type === type));
+  const urgency = filterUrgency.value;
+  return allReports.filter(
+    (r) => (!status || r.status === status) && (!type || r.type === type) && (!urgency || r.urgency === urgency)
+  );
 }
 
 function renderList() {
@@ -149,6 +163,7 @@ reportList.addEventListener('click', (e) => {
 
 filterStatus.addEventListener('change', renderList);
 filterType.addEventListener('change', renderList);
+filterUrgency.addEventListener('change', renderList);
 
 logoutBtn.addEventListener('click', async () => {
   await fetch('api/admin/logout.php', { method: 'POST' });

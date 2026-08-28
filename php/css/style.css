@@ -366,6 +366,12 @@ input {
   gap: 0.5rem;
 }
 
+.badges {
+  display: flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
 .status {
   font-size: 0.75rem;
   padding: 0.15rem 0.5rem;
@@ -382,6 +388,29 @@ input {
 .status-risolta {
   background: #e5f6ee;
   color: var(--color-primary-dark);
+}
+
+.urgency {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.urgency-bassa {
+  background: #eef1ec;
+  color: #4b5563;
+}
+
+.urgency-media {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.urgency-alta {
+  background: #fde2e1;
+  color: #b91c1c;
 }
 
 .report-item-actions {

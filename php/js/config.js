@@ -28,4 +28,6 @@ const APP_CONFIG = {
   // Deve corrispondere a "confirmation_threshold" in config.php (qui serve solo per mostrare
   // il progresso, es. "2/3", l'applicazione effettiva della regola avviene sul server).
   confirmationThreshold: 3,
+  // Deve corrispondere esattamente (stessi valori) a VALID_URGENCY in api/reports.php.
+  urgencyLevels: ['Bassa', 'Media', 'Alta'],
 };
