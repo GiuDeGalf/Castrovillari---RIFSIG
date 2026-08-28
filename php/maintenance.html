@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIFSIG Castrovillari — In manutenzione</title>
+<style>
+  :root {
+    --color-primary: #17a256;
+    --color-primary-dark: #0e6b3a;
+    --color-bg: #f3f5f2;
+    --color-text: #1e2420;
+    --color-border: #e1e5e0;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 0.9rem 1rem;
+    background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  header svg { width: 24px; height: 24px; flex-shrink: 0; }
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(15, 35, 25, 0.16);
+    padding: 2rem 1.75rem;
+    max-width: 420px;
+    text-align: center;
+  }
+  .card h1 { font-size: 1.3rem; margin: 0 0 0.75rem; }
+  .card p { margin: 0.5rem 0; line-height: 1.5; color: #444; }
+  .badge {
+    display: inline-block;
+    background: #e5f6ee;
+    color: var(--color-primary-dark);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    margin-top: 1rem;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 2C7.6 2 4 5.6 4 10c0 5.4 6.6 11 7.4 11.6a1 1 0 0 0 1.2 0C13.4 21 20 15.4 20 10c0-4.4-3.6-8-8-8Z" fill="currentColor"/>
+      <circle cx="12" cy="10" r="3" fill="#0e6b3a"/>
+    </svg>
+    RIFSIG Castrovillari
+  </header>
+  <main>
+    <div class="card">
+      <h1>🚧 Momentaneamente in manutenzione</h1>
+      <p>Stiamo lavorando per migliorare la piattaforma. Torniamo online a breve.</p>
+      <p>Tutte le segnalazioni raccolte finora sono al sicuro e non andranno perse.</p>
+      <span class="badge">Grazie per la pazienza 🙌</span>
+    </div>
+  </main>
+</body>
+</html>
