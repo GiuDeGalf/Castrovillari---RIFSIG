@@ -89,6 +89,17 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+function reportPhotosHtml(report) {
+  const thumbs = [
+    report.photoOpen ? { src: report.photoOpen, label: 'Foto apertura' } : null,
+    report.photoClose ? { src: report.photoClose, label: 'Foto risoluzione' } : null,
+  ].filter(Boolean);
+  if (!thumbs.length) return '';
+  return `<div class="report-photos">${thumbs
+    .map((p) => `<a href="${p.src}" target="_blank" rel="noopener"><img class="photo-thumb" src="${p.src}" alt="${p.label}" title="${p.label}"></a>`)
+    .join('')}</div>`;
+}
+
 function reportRowHtml(report) {
   const date = new Date(report.createdAt).toLocaleString('it-IT');
   return `
@@ -102,6 +113,7 @@ function reportRowHtml(report) {
       </div>
       ${report.description ? `<p>${escapeHtml(report.description)}</p>` : ''}
       <small>${report.code} · ${date}</small>
+      ${reportPhotosHtml(report)}
       ${
         report.status === 'aperta'
           ? `<p class="confirm-progress">${report.confirmations}/${APP_CONFIG.confirmationThreshold} conferme dalla community</p>`

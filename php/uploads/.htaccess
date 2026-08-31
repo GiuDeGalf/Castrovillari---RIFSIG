@@ -1,0 +1,26 @@
+# Questa cartella contiene solo immagini caricate dagli utenti: non deve mai eseguire script,
+# nemmeno se qualcuno riuscisse a caricare un file con estensione .php camuffato da immagine.
+# (photo.php valida già il contenuto reale del file lato server: questa è una seconda barriera.)
+
+# Apache 2.4+
+<IfModule mod_authz_core.c>
+  <FilesMatch "\.(php|phtml|php[0-9]?|pht|phar|cgi|pl|py|sh|exe)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+
+# Apache 2.2 (alcuni hosting condivisi, incluso talvolta Aruba, usano ancora questa sintassi)
+<IfModule !mod_authz_core.c>
+  <FilesMatch "\.(php|phtml|php[0-9]?|pht|phar|cgi|pl|py|sh|exe)$">
+    Order allow,deny
+    Deny from all
+  </FilesMatch>
+</IfModule>
+
+# Non eseguire PHP in questa cartella anche se il modulo è configurato per farlo di default.
+<IfModule mod_php7.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>

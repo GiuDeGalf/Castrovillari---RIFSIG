@@ -394,6 +394,13 @@ input {
   padding: 0.6rem 0.75rem;
   margin-bottom: 0.6rem;
   background: var(--color-surface);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.report-item--selected {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(23, 162, 86, 0.25);
 }
 
 .report-item p {
@@ -481,6 +488,57 @@ input {
 .confirm-progress.confirm-done {
   color: var(--color-primary-dark);
   font-weight: 600;
+}
+
+.report-photos {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+  flex-wrap: wrap;
+}
+
+.photo-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  display: block;
+}
+
+.report-photo-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.4rem;
+}
+
+.photo-upload-label {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.photo-upload-label.is-loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.popup-photos {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.popup-thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  display: block;
 }
 
 .tabs {

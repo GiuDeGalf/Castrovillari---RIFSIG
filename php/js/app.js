@@ -94,6 +94,7 @@ const doneCloseBtn = document.getElementById('done-close');
 const formEl = document.getElementById('step-form');
 const formError = document.getElementById('form-error');
 const descriptionInput = document.getElementById('description');
+const photoOpenInput = document.getElementById('photo-open');
 
 const listPanel = document.getElementById('list-panel');
 const showListBtn = document.getElementById('show-list');
@@ -110,6 +111,7 @@ let pendingMarker = null;
 let pendingLatLng = null;
 const markersById = new Map();
 let allReports = [];
+let selectedReportId = null;
 
 function showStep(step) {
   [stepPick, stepForm, stepDone].forEach((el) => {
@@ -202,6 +204,17 @@ function makeIcon(report) {
   });
 }
 
+function popupPhotosHtml(report) {
+  const thumbs = [
+    report.photoOpen ? { src: report.photoOpen, label: 'Foto apertura' } : null,
+    report.photoClose ? { src: report.photoClose, label: 'Foto risoluzione' } : null,
+  ].filter(Boolean);
+  if (!thumbs.length) return '';
+  return `<div class="popup-photos">${thumbs
+    .map((p) => `<a href="${p.src}" target="_blank" rel="noopener"><img class="popup-thumb" src="${p.src}" alt="${p.label}" title="${p.label}"></a>`)
+    .join('')}</div>`;
+}
+
 function popupHtml(report) {
   const date = new Date(report.createdAt).toLocaleString('it-IT');
   const progress =
@@ -213,6 +226,7 @@ function popupHtml(report) {
     <small>Codice: ${report.code}</small><br>
     <small>Stato: ${report.status === 'risolta' ? 'Risolta' : 'Aperta'}</small>${progress}<br>
     <small>${date}</small>
+    ${popupPhotosHtml(report)}
   `;
 }
 
@@ -222,13 +236,54 @@ function renderMarker(report) {
   const marker = L.marker([report.lat, report.lng], { icon: makeIcon(report) })
     .addTo(map)
     .bindPopup(popupHtml(report));
+  marker.on('click', () => selectReport(report.id));
   markersById.set(report.id, marker);
+}
+
+// Apre l'elenco (se non è già aperto), mostra la scheda giusta e mette in evidenza la
+// segnalazione scelta, scorrendo fino a lei: è lì che stanno i pulsanti per confermarla/allegare
+// foto, quindi selezionare un marker sulla mappa deve portare direttamente all'azione.
+function selectReport(id) {
+  selectedReportId = id;
+  openList();
+  const li = reportList.querySelector(`.report-item[data-id="${id}"]`);
+  if (li) li.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = str;
   return div.innerHTML;
+}
+
+function reportPhotosHtml(report) {
+  const thumbs = [
+    report.photoOpen ? { src: report.photoOpen, label: 'Foto apertura' } : null,
+    report.photoClose ? { src: report.photoClose, label: 'Foto risoluzione' } : null,
+  ].filter(Boolean);
+  if (!thumbs.length) return '';
+  return `<div class="report-photos">${thumbs
+    .map((p) => `<a href="${p.src}" target="_blank" rel="noopener"><img class="photo-thumb" src="${p.src}" alt="${p.label}" title="${p.label}"></a>`)
+    .join('')}</div>`;
+}
+
+// Pulsanti "carica foto" per gli slot ancora vuoti: chiunque può aggiungerla, non solo alla
+// creazione/risoluzione ma anche in un secondo momento (es. segnalazioni già aperte prima che
+// questa funzionalità esistesse).
+function reportPhotoUploadHtml(report) {
+  const buttons = [];
+  if (!report.photoOpen) {
+    buttons.push(
+      `<label class="btn btn-secondary btn-sm photo-upload-label">📷 Foto apertura<input type="file" accept="image/*" class="photo-upload-input" data-id="${report.id}" data-kind="open" hidden></label>`
+    );
+  }
+  if (!report.photoClose) {
+    buttons.push(
+      `<label class="btn btn-secondary btn-sm photo-upload-label">📷 Foto risoluzione<input type="file" accept="image/*" class="photo-upload-input" data-id="${report.id}" data-kind="close" hidden></label>`
+    );
+  }
+  if (!buttons.length) return '';
+  return `<div class="report-photo-actions">${buttons.join('')}</div>`;
 }
 
 function reportRowHtml(report) {
@@ -246,7 +301,7 @@ function reportRowHtml(report) {
   }
 
   return `
-    <li class="report-item" data-id="${report.id}">
+    <li class="report-item${report.id === selectedReportId ? ' report-item--selected' : ''}" data-id="${report.id}">
       <div class="report-item-main">
         <strong>${escapeHtml(report.type)}</strong>
         <span class="badges">
@@ -256,6 +311,8 @@ function reportRowHtml(report) {
       </div>
       ${report.description ? `<p>${escapeHtml(report.description)}</p>` : ''}
       <small>${report.code} · ${date}</small>
+      ${reportPhotosHtml(report)}
+      ${reportPhotoUploadHtml(report)}
       <div class="report-item-actions">
         ${actionHtml}
       </div>
@@ -338,6 +395,27 @@ tabStats.addEventListener('click', (e) => {
   map.setView([Number(item.dataset.lat), Number(item.dataset.lng)], Math.max(map.getZoom(), 17));
 });
 
+// Apre il popup del marker e centra la mappa su di lui: è il verso opposto di selectReport
+// (marker → elenco). Anche qui evidenzia la riga nell'elenco, per coerenza visiva.
+function focusReportOnMap(id) {
+  selectedReportId = id;
+  renderList();
+  const marker = markersById.get(id);
+  if (!marker) return;
+  const report = allReports.find((r) => r.id === id);
+  if (report) map.setView([report.lat, report.lng], Math.max(map.getZoom(), 17));
+  marker.openPopup();
+}
+
+reportList.addEventListener('click', (e) => {
+  // Ignora i click su pulsanti, link e controlli di upload: quelli hanno già il loro handler
+  // (conferma, carica foto) e non devono anche centrare la mappa.
+  if (e.target.closest('button, a, label, input')) return;
+  const li = e.target.closest('.report-item');
+  if (!li) return;
+  focusReportOnMap(Number(li.dataset.id));
+});
+
 reportList.addEventListener('click', async (e) => {
   const btn = e.target.closest('button[data-action="confirm"]');
   if (!btn) return;
@@ -371,6 +449,44 @@ async function loadReports() {
   if (!listPanel.hidden) renderList();
 }
 
+// Carica/sostituisce la foto di uno slot ('open' o 'close') di una segnalazione già esistente.
+// Restituisce la segnalazione aggiornata (con photoOpen/photoClose valorizzati) oppure lancia
+// un errore con un messaggio leggibile, da mostrare all'utente.
+async function uploadPhoto(id, kind, file) {
+  const formData = new FormData();
+  formData.append('id', id);
+  formData.append('kind', kind);
+  formData.append('photo', file);
+
+  const res = await fetch('api/photo.php', { method: 'POST', body: formData });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Errore imprevisto durante il caricamento della foto.');
+  return data;
+}
+
+reportList.addEventListener('change', async (e) => {
+  const input = e.target.closest('.photo-upload-input');
+  if (!input || !input.files[0]) return;
+
+  const id = Number(input.dataset.id);
+  const kind = input.dataset.kind;
+  const label = input.closest('.photo-upload-label');
+  const file = input.files[0];
+
+  label.classList.add('is-loading');
+  input.disabled = true;
+  try {
+    const updated = await uploadPhoto(id, kind, file);
+    allReports = allReports.map((r) => (r.id === id ? updated : r));
+    renderMarker(updated);
+    renderList();
+  } catch (err) {
+    alert(err.message);
+    label.classList.remove('is-loading');
+    input.disabled = false;
+  }
+});
+
 formEl.addEventListener('submit', async (e) => {
   e.preventDefault();
   formError.hidden = true;
@@ -379,6 +495,7 @@ formEl.addEventListener('submit', async (e) => {
   const type = typeSelect.value;
   const urgency = urgencySelect.value;
   const description = descriptionInput.value.trim();
+  const photoFile = photoOpenInput.files[0] || null;
 
   try {
     const res = await fetch('api/reports.php', {
@@ -386,8 +503,20 @@ formEl.addEventListener('submit', async (e) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ lat: pendingLatLng.lat, lng: pendingLatLng.lng, type, urgency, description }),
     });
-    const data = await res.json();
+    let data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Errore imprevisto.');
+
+    // La foto viene caricata in una seconda richiesta, dopo che la segnalazione esiste già (serve
+    // il suo id). Se questa seconda richiesta fallisce, la segnalazione resta comunque creata: si
+    // avvisa l'utente ma non si blocca l'invio, potrà aggiungere la foto in un secondo momento
+    // dall'elenco pubblico.
+    if (photoFile) {
+      try {
+        data = await uploadPhoto(data.id, 'open', photoFile);
+      } catch (photoErr) {
+        alert(`Segnalazione inviata, ma la foto non è stata caricata: ${photoErr.message}`);
+      }
+    }
 
     if (pendingMarker) {
       map.removeLayer(pendingMarker);

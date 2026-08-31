@@ -9,6 +9,10 @@ CREATE TABLE IF NOT EXISTS reports (
     type VARCHAR(100) NOT NULL,
     urgency VARCHAR(10) NOT NULL DEFAULT 'Media',
     description TEXT NULL,
+    -- Percorso relativo (dentro uploads/reports/) della foto allegata all'apertura e/o alla
+    -- risoluzione della segnalazione. NULL = nessuna foto caricata per quello slot.
+    photo_open VARCHAR(255) NULL,
+    photo_close VARCHAR(255) NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'aperta',
     created_at DATETIME NOT NULL,
     resolved_at DATETIME NULL
@@ -19,6 +23,11 @@ CREATE TABLE IF NOT EXISTS reports (
 -- ALTER TABLE reports ADD COLUMN urgency VARCHAR(10) NOT NULL DEFAULT 'Media' AFTER type;
 -- (db.php lo fa già automaticamente ad ogni richiesta, se la colonna manca — non è necessario
 -- eseguirlo a mano, resta qui solo come riferimento.)
+
+-- Stesso discorso per "photo_open" / "photo_close" (installazioni precedenti alla funzionalità
+-- "foto sulle segnalazioni"): db.php le aggiunge da sé se mancanti, questo resta come riferimento.
+-- ALTER TABLE reports ADD COLUMN photo_open VARCHAR(255) NULL AFTER description;
+-- ALTER TABLE reports ADD COLUMN photo_close VARCHAR(255) NULL AFTER photo_open;
 
 -- Conferme della community: una riga per (segnalazione, persona che ha confermato).
 -- Il vincolo UNIQUE impedisce che la stessa persona conti più di una volta.

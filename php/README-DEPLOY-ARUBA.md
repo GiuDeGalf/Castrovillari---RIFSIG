@@ -32,8 +32,9 @@ l'indirizzo con cui la raggiungi.
 
 Tramite File Manager di Aruba o un client FTP, carica **tutto il contenuto** di questa cartella
 `php/` (non la cartella `php` stessa, il suo contenuto: `index.html`, `admin.html`, `css/`, `js/`,
-`api/` — incluso `api/stats.php` —, `db.php`, `helpers.php`, `auth.php`, `config.example.php`)
-dentro la cartella del sottodominio/sottocartella creata al punto 2.
+`api/` — incluso `api/stats.php` —, `db.php`, `helpers.php`, `auth.php`, `config.example.php`,
+`uploads/` con il suo file `.htaccess` — vedi punto 5bis) dentro la cartella del
+sottodominio/sottocartella creata al punto 2.
 
 ## 4. Configura le credenziali
 
@@ -76,6 +77,25 @@ risoluzione/riapertura in caso di conferme errate o abusi — non serve per l'us
 Nell'elenco pubblico c'è anche una scheda "🏆 Classifiche" (`api/stats.php`) con tre graduatorie
 calcolate al volo dal database: segnalazioni aperte da più tempo, zone con più segnalazioni
 (raggruppate per vicinanza), e segnalazioni risolte più rapidamente.
+
+## 5bis. Foto sulle segnalazioni
+
+Chiunque può allegare una foto a una segnalazione — all'apertura, alla risoluzione, o in un
+secondo momento (utile per le segnalazioni già aperte prima di questa funzionalità, che ne sono
+ancora prive). Non serve login, coerente con il resto del modello "community" del progetto.
+
+Cosa serve perché funzioni sul tuo hosting:
+- La cartella `uploads/reports/` (dentro la cartella dell'app) deve essere scrivibile dal server
+  web. Su Aruba di solito i permessi di default (755) vanno già bene; se un caricamento fallisce
+  con un errore generico, controlla i permessi da File Manager (tasto destro → Permessi) e prova
+  con 775.
+- Il file `uploads/.htaccess` (già incluso) impedisce che qualunque file caricato in quella
+  cartella venga eseguito come script: **assicurati che venga caricato insieme agli altri file**
+  e non escluso per errore dal client FTP (alcuni nascondono i file che iniziano con `.`).
+- Le foto sono limitate a 5 MB e ai formati JPG/PNG/WEBP/GIF (controllo lato server sul contenuto
+  reale del file, non sull'estensione). Se il tuo hosting ha `upload_max_filesize` o
+  `post_max_size` impostati più bassi in `php.ini`, il caricamento fallirà prima ancora di
+  arrivare a questo controllo: verificalo nei log errori PHP (vedi punto 7) se hai problemi.
 
 ## 6. Personalizzazione (utile se il progetto viene riusato per un'altra città)
 
