@@ -26,6 +26,8 @@ function serialize_report(array $row): array
         'type' => $row['type'],
         'urgency' => $row['urgency'] ?? 'Media',
         'description' => $row['description'],
+        'photoOpen' => $row['photo_open'] ?? null,
+        'photoClose' => $row['photo_close'] ?? null,
         'status' => $row['status'],
         'createdAt' => to_iso8601($row['created_at']),
         'resolvedAt' => to_iso8601($row['resolved_at']),

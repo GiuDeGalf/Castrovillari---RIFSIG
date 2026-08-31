@@ -32,6 +32,8 @@ function get_db(): PDO
                 type VARCHAR(100) NOT NULL,
                 urgency VARCHAR(10) NOT NULL DEFAULT 'Media',
                 description TEXT NULL,
+                photo_open VARCHAR(255) NULL,
+                photo_close VARCHAR(255) NULL,
                 status VARCHAR(20) NOT NULL DEFAULT 'aperta',
                 created_at DATETIME NOT NULL,
                 resolved_at DATETIME NULL
@@ -56,6 +58,17 @@ function get_db(): PDO
         // semplicemente guadagnano il nuovo campo con urgenza "Media" di default.
         if (!column_exists($pdo, 'reports', 'urgency')) {
             $pdo->exec("ALTER TABLE reports ADD COLUMN urgency VARCHAR(10) NOT NULL DEFAULT 'Media' AFTER type");
+        }
+
+        // Migrazione per database creati prima della funzionalità "foto": aggiunge solo le colonne
+        // mancanti (percorso relativo del file, es. "uploads/reports/12-open-abcdef.jpg"). Nessuna
+        // riga esistente viene toccata: le segnalazioni già raccolte restano intatte, semplicemente
+        // guadagnano i nuovi campi vuoti (NULL = nessuna foto caricata per quello slot).
+        if (!column_exists($pdo, 'reports', 'photo_open')) {
+            $pdo->exec("ALTER TABLE reports ADD COLUMN photo_open VARCHAR(255) NULL AFTER description");
+        }
+        if (!column_exists($pdo, 'reports', 'photo_close')) {
+            $pdo->exec("ALTER TABLE reports ADD COLUMN photo_close VARCHAR(255) NULL AFTER photo_open");
         }
     }
     return $pdo;
